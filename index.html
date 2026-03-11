@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fdf0f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="La mia dieta">
+<title>La mia dieta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf0f5;
+    --warm: #fad9e8;
+    --blush: #f7b8d4;
+    --rose: #e8408a;
+    --terracotta: #cc1f77;
+    --brown: #8b1a5c;
+    --text: #2d0a1e;
+    --text-light: #8b4a6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', Georgia, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(232,64,138,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(204,31,119,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app { position: relative; z-index: 1; max-width: 430px; margin: 0 auto; padding: 0 0 60px; }
+  .header { padding: 48px 24px 20px; text-align: center; }
+  .header-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--rose); margin-bottom: 6px; font-weight: 500; }
+  .header-title { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; color: var(--text); line-height: 1.2; }
+  .header-title span { font-style: italic; color: var(--rose); }
+  .live-time { margin-top: 10px; font-size: 13px; color: var(--text-light); font-weight: 300; }
+  .next-meal-section {
+    margin: 8px 20px 0;
+    background: linear-gradient(135deg, #cc1f77 0%, #e8408a 60%, #f06faa 100%);
+    border-radius: 24px; padding: 28px 24px; color: white; position: relative; overflow: hidden;
+  }
+  .next-meal-section::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.08);
+  }
+  .next-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.85; margin-bottom: 4px; }
+  .next-meal-name { font-family: 'Playfair Display', Georgia, serif; font-size: 26px; font-weight: 600; margin-bottom: 2px; }
+  .next-day-name { font-size: 13px; opacity: 0.8; margin-bottom: 20px; }
+  .next-items { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .next-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; }
+  .next-item-dot { width: 6px; height: 6px; background: rgba(255,255,255,0.7); border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .next-item-alt { font-size: 11px; opacity: 0.65; display: block; margin-top: 2px; font-style: italic; }
+  .tab-row { display: flex; gap: 8px; padding: 20px 20px 4px; }
+  .tab-btn {
+    flex-shrink: 0; border: none; background: var(--warm); border-radius: 16px; padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--text-light); cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--brown); color: white; }
+  .day-nav { display: flex; gap: 8px; padding: 4px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+  .day-nav::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0; border: none; background: var(--warm); border-radius: 12px; padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-light); cursor: pointer; transition: all 0.2s;
+  }
+  .day-btn.active { background: var(--rose); color: white; }
+  .section-title { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; padding: 12px 20px 4px; color: var(--text); }
+  .meals-container { padding: 10px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .meal-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 2px 16px rgba(61,43,31,0.06); }
+  .meal-card.current-meal { background: linear-gradient(135deg, #fff0f7 0%, #ffe4f2 100%); border: 2px solid var(--blush); }
+  .meal-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .meal-icon-name { display: flex; align-items: center; gap: 10px; }
+  .meal-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .meal-icon.col { background: #fde8f3; }
+  .meal-icon.spm { background: #fce4f0; }
+  .meal-icon.pra { background: #fad9eb; }
+  .meal-icon.spp { background: #fceef6; }
+  .meal-icon.cen { background: #f7d0e6; }
+  .meal-name-text { font-family: 'Playfair Display', Georgia, serif; font-size: 17px; font-weight: 600; }
+  .meal-time-badge { font-size: 11px; color: var(--text-light); background: var(--cream); padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .current-badge { font-size: 10px; background: var(--rose); color: white; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .meal-items-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .meal-item-row { display: flex; align-items: flex-start; gap: 8px; }
+  .item-name { font-size: 14px; color: var(--text); flex: 1; line-height: 1.4; }
+  .item-qty { font-size: 12px; color: var(--rose); font-weight: 500; flex-shrink: 0; background: rgba(232,64,138,0.1); padding: 1px 8px; border-radius: 10px; line-height: 1.8; white-space: nowrap; }
+  .item-alt { font-size: 11px; color: var(--text-light); font-style: italic; margin-top: 1px; }
+  .view-pane { display: none; }
+  .view-pane.active { display: block; }
+  .week-grid { padding: 8px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .week-day-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(61,43,31,0.05); }
+  .week-day-header { background: var(--warm); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .week-day-name { font-family: 'Playfair Display', Georgia, serif; font-size: 16px; font-weight: 600; }
+  .week-day-name.oggi-label { color: var(--terracotta); }
+  .week-expand-icon { font-size: 12px; color: var(--text-light); transition: transform 0.3s; }
+  .week-day-card.expanded .week-expand-icon { transform: rotate(180deg); }
+  .week-day-content { display: none; padding: 12px 16px; }
+  .week-day-card.expanded .week-day-content { display: block; }
+  .week-meal-row { padding: 8px 0; border-bottom: 1px solid var(--cream); }
+  .week-meal-row:last-child { border-bottom: none; }
+  .week-meal-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--rose); font-weight: 500; margin-bottom: 4px; }
+  .week-meal-items { font-size: 13px; color: var(--text-light); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-eyebrow">il tuo piano alimentare</div>
+    <h1 class="header-title">La mia <span>dieta</span> &#128151;</h1>
+    <div class="live-time" id="liveTime"></div>
+  </div>
+
+  <div class="next-meal-section">
+    <div class="next-label">&#9200; prossimo pasto</div>
+    <div class="next-meal-name" id="heroMealName"></div>
+    <div class="next-day-name" id="heroDayName"></div>
+    <ul class="next-items" id="heroItems"></ul>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" id="tabOggi" onclick="showView('oggi')">Oggi</button>
+    <button class="tab-btn" id="tabSettimana" onclick="showView('settimana')">Settimana</button>
+  </div>
+
+  <div class="view-pane active" id="viewOggi">
+    <p class="section-title" id="todayTitle"></p>
+    <div class="day-nav" id="dayNav"></div>
+    <div class="meals-container" id="mealsContainer"></div>
+  </div>
+
+  <div class="view-pane" id="viewSettimana">
+    <p class="section-title">Piano settimanale</p>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+</div>
+
+<script>
+var JS_TO_KEY = ['Domenica','Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato'];
+var KEY_DISPLAY = {
+  'Domenica':'Domenica',
+  'Lunedi':'Luned\u00ec',
+  'Martedi':'Marted\u00ec',
+  'Mercoledi':'Mercoled\u00ec',
+  'Giovedi':'Gioved\u00ec',
+  'Venerdi':'Venerd\u00ec',
+  'Sabato':'Sabato'
+};
+
+// Helper to build item objects safely
+function item(name, qty, alt) {
+  return { name: name, qty: qty || '', alt: alt || '' };
+}
+
+var dieta = {
+  'Lunedi': {
+    colazione: { items: [
+      item('4 pancarré con marmellata', '25g marmellata', 'opp. barretta mandorle (no frutta secca allo spuntino)'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Fesa di tacchino', '100g'),
+      item('Piselli in scatola sgocciolati', '150g'),
+      item('Mais dolce in scatola', '40g'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette di riso e mais'),
+      item('Olio EVO', '15g (3 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Yogurt greco 0% Fruyo', '150g', '+ 30g di cereali')
+    ]},
+    cena: { items: [
+      item('Petto di pollo', '200g', 'opp tacchino 200g, vitello 200g, coscia pollo 160g, lonza maiale 160g, arista 140g, hamburger pollo/tacchino/vitello 150g'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette riso e mais, opp pane grattugiato/farina 35g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]}
+  },
+  'Martedi': {
+    colazione: { items: [
+      item('Fiocchi di avena', '40g'),
+      item('Miele', '8g (1 cucchiaino)'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Mozzarella di bufala', '120g', 'opp provola 120g, fiocchi di latte 200g, stracchino 100g, robiola 100g, philadelphia light 100g, feta 120g, ricotta mucca 150g, ricotta bufala 100g'),
+      item('Verdura di stagione', '200g'),
+      item('Fresella integrale', '50g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Frutta di stagione', '150g (1 frutto)'),
+      item('Yogurt magro alla frutta', '125g')
+    ]},
+    cena: { items: [
+      item('Calamaro', '300g', 'opp polpo/seppia 300g, merluzzo/cernia/baccala 250g, orata/spigola/dentice/alici 200g, tonno/sgombro/salmone filetto 150g'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette riso e mais'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]}
+  },
+  'Mercoledi': {
+    colazione: { items: [
+      item('4 pancarré con marmellata', '25g marmellata', 'opp. barretta mandorle (no frutta secca allo spuntino)'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Pasta di semola', '100g', 'pasta fredda con speck, rucola e parmigiano; opp pasta con verdure/pomodorino'),
+      item('Speck', '50g', 'opp bresaola 70g, fesa tacchino 100g, pr. crudo magro 50g, pr. cotto magro 60g, tonno sott olio 80g'),
+      item('Parmigiano', '10g (1 cucchiaio)'),
+      item('Verdura di stagione', '200g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Yogurt greco 0% Fruyo', '150g', '+ cereali 30g')
+    ]},
+    cena: { items: [
+      item('Vitello carne magra', '200g', 'vedere alternative lunedi'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette riso e mais, opp pane grattugiato/farina 35g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]}
+  },
+  'Giovedi': {
+    colazione: { items: [
+      item('Fiocchi di avena', '40g'),
+      item('Miele', '8g (1 cucchiaino)'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Pasta di semola', '70g', 'pasta fredda salmone e avocado'),
+      item('Salmone affumicato', '100g', 'opp 1 scatoletta tonno sgocciolato 80g'),
+      item('Verdura di stagione', '200g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Yogurt magro', '125g'),
+      item('Frutta di stagione', '150g (1 frutto)')
+    ]},
+    cena: { items: [
+      item('2 Uova intere', '120g', 'alla cocque, sode, in padella antiaderente, come frittata di verdure al forno, insalata con le patate'),
+      item('Verdura di stagione', '200g'),
+      item('Patate', '280g', 'opp pane integrale 50g, opp 3 gallette riso e mais, opp pane grattugiato 35g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]}
+  },
+  'Venerdi': {
+    colazione: { items: [
+      item('4 pancarré con marmellata', '25g marmellata'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Riso parboiled', '100g', 'insalata di riso, farro, orzo, 3 cereali, quinoa; con condiriso sott aceto o al naturale'),
+      item('Tonno sott olio sgocciolato', '52g (1 scatola 80g)', 'opp salmone affumicato 80g, opp gamberetti 150g'),
+      item('Mais dolce in scatola', '30g'),
+      item('Olive nere', '12g (circa 5)'),
+      item('Verdura di stagione', '200g'),
+      item('Olio EVO', '15g (3 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Yogurt greco 0% Fruyo', '150g', '+ cereali 30g')
+    ]},
+    cena: { items: [
+      item('Orata surgelata', '200g', 'vedere alternative martedi'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette riso e mais, opp pane grattugiato/farina 35g'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]}
+  },
+  'Sabato': {
+    colazione: { items: [
+      item('Fiocchi di avena', '40g'),
+      item('Miele', '8g (1 cucchiaino)'),
+      item('Latte', '200ml')
+    ]},
+    spuntino_m: { items: [
+      item('Banana', '200g'),
+      item('Barretta ai frutti rossi', '1')
+    ]},
+    pranzo: { items: [
+      item('Hamburger di pollo', '100g', 'opp fesa tacchino 120g, bresaola 80g, petto di pollo 120g'),
+      item('Verdura di stagione', '200g'),
+      item('Pane integrale', '50g', 'opp 3 gallette riso e mais'),
+      item('Olio EVO', '10g (2 cucchiaini)')
+    ]},
+    spuntino_p: { items: [
+      item('Frutta di stagione', '200g (1 frutto)')
+    ]},
+    cena: { items: [
+      item('Pizza con pomodoro e mozzarella', '250g (1 tonda)', 'opp piadina con affettato + formaggio + verdura; opp panino con hamburger, formaggio e verdura')
+    ]}
+  },
+  'Domenica': {
+    colazione: { items: [
+      item('Fiocchi di avena', '40g'),
+      item('Miele', '8g (1 cucchiaino)'),
+      item('Latte', '200ml')
+    ]},
+    pranzo: { items: [
+      item('Pasto libero!', '', '1 primo + 1 secondo + 1 contorno - senza pane e senza dolce')
+    ]},
+    spuntino_p: { items: [
+      item('Frutta di stagione', '200g (1 frutto)')
+    ]},
+    cena: { items: [
+      item('Olio EVO', '10g (2 cucchiaini)'),
+      item('Verdura di stagione', '200g', 'insalata mista: pomodori, radicchio, finocchi, carote - no patate, no mais'),
+      item('Tonno sott olio sgocciolato', '52g (1 scatola 80g)', 'opp fesa di tacchino 100g, opp bresaola 70g')
+    ]}
+  }
+};
+
+var MEAL_ORDER = ['colazione','spuntino_m','pranzo','spuntino_p','cena'];
+var MEAL_META = {
+  colazione:  { label: 'Colazione',            icon: '&#9728;', cls: 'col', time: '07:30' },
+  spuntino_m: { label: 'Spuntino Mattutino',   icon: '&#127820;', cls: 'spm', time: '10:30' },
+  pranzo:     { label: 'Pranzo',               icon: '&#127857;', cls: 'pra', time: '13:00' },
+  spuntino_p: { label: 'Spuntino Pom.',        icon: '&#127827;', cls: 'spp', time: '16:30' },
+  cena:       { label: 'Cena',                 icon: '&#127869;', cls: 'cen', time: '20:00' }
+};
+var MEAL_CUTOFFS = { colazione: 540, spuntino_m: 720, pranzo: 900, spuntino_p: 1140, cena: 1260 };
+
+function getCurrentMealKey(minutes) {
+  var keys = MEAL_ORDER;
+  for (var i = 0; i < keys.length; i++) {
+    if (minutes < MEAL_CUTOFFS[keys[i]]) return keys[i];
+  }
+  return null;
+}
+
+function getNextMealInfo(now) {
+  var minutes = now.getHours() * 60 + now.getMinutes();
+  var todayKey = JS_TO_KEY[now.getDay()];
+  var mealKey = getCurrentMealKey(minutes);
+  if (mealKey && dieta[todayKey] && dieta[todayKey][mealKey]) {
+    return { dayKey: todayKey, mealKey: mealKey, isToday: true };
+  }
+  var tomorrowIdx = (now.getDay() + 1) % 7;
+  return { dayKey: JS_TO_KEY[tomorrowIdx], mealKey: 'colazione', isToday: false };
+}
+
+function renderHero(now) {
+  var info = getNextMealInfo(now);
+  var meta = MEAL_META[info.mealKey];
+  var meal = dieta[info.dayKey] && dieta[info.dayKey][info.mealKey];
+  document.getElementById('heroMealName').innerHTML = meta.icon + ' ' + meta.label;
+  document.getElementById('heroDayName').textContent =
+    (info.isToday ? 'Oggi \u00b7 ' : 'Domani \u00b7 ') + KEY_DISPLAY[info.dayKey];
+  var ul = document.getElementById('heroItems');
+  ul.innerHTML = '';
+  if (meal) {
+    for (var i = 0; i < meal.items.length; i++) {
+      var it = meal.items[i];
+      var li = document.createElement('li');
+      li.className = 'next-item';
+      li.innerHTML = '<span class="next-item-dot"></span><span><strong>' + it.name + '</strong>'
+        + (it.qty ? ' &mdash; ' + it.qty : '')
+        + (it.alt ? '<em class="next-item-alt">&rarr; ' + it.alt + '</em>' : '')
+        + '</span>';
+      ul.appendChild(li);
+    }
+  }
+}
+
+var currentViewDay = null;
+
+function renderDayNav(selectedKey) {
+  var nav = document.getElementById('dayNav');
+  nav.innerHTML = '';
+  // Always start from Monday (index 1 in JS_TO_KEY)
+  var ordered = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'];
+  for (var i = 0; i < ordered.length; i++) {
+    var key = ordered[i];
+    if (!dieta[key]) continue;
+    var btn = document.createElement('button');
+    btn.className = 'day-btn' + (key === selectedKey ? ' active' : '');
+    btn.textContent = KEY_DISPLAY[key].substring(0, 3);
+    btn.setAttribute('data-key', key);
+    (function(k) {
+      btn.onclick = function() { currentViewDay = k; renderDay(k); };
+    })(key);
+    nav.appendChild(btn);
+  }
+}
+
+function renderDay(dayKey) {
+  var now = new Date();
+  var todayKey = JS_TO_KEY[now.getDay()];
+  var minutes = now.getHours() * 60 + now.getMinutes();
+  var currentMealKey = (dayKey === todayKey) ? getCurrentMealKey(minutes) : null;
+
+  document.getElementById('todayTitle').textContent =
+    (dayKey === todayKey ? 'Oggi \u2014 ' : '') + KEY_DISPLAY[dayKey];
+
+  var btns = document.querySelectorAll('.day-btn');
+  for (var b = 0; b < btns.length; b++) {
+    btns[b].classList.toggle('active', btns[b].getAttribute('data-key') === dayKey);
+  }
+
+  var container = document.getElementById('mealsContainer');
+  container.innerHTML = '';
+  var dayData = dieta[dayKey];
+  if (!dayData) return;
+
+  for (var m = 0; m < MEAL_ORDER.length; m++) {
+    var mealKey = MEAL_ORDER[m];
+    var meal = dayData[mealKey];
+    if (!meal) continue;
+    var meta = MEAL_META[mealKey];
+    var isCurrent = (mealKey === currentMealKey);
+    var card = document.createElement('div');
+    card.className = 'meal-card' + (isCurrent ? ' current-meal' : '');
+
+    var itemsHtml = '';
+    for (var ii = 0; ii < meal.items.length; ii++) {
+      var it = meal.items[ii];
+      itemsHtml += '<li class="meal-item-row">'
+        + '<div style="flex:1"><div class="item-name"><strong>' + it.name + '</strong></div>'
+        + (it.alt ? '<div class="item-alt">&rarr; ' + it.alt + '</div>' : '')
+        + '</div>'
+        + (it.qty ? '<span class="item-qty">' + it.qty + '</span>' : '')
+        + '</li>';
+    }
+
+    card.innerHTML = '<div class="meal-card-header">'
+      + '<div class="meal-icon-name">'
+      + '<div class="meal-icon ' + meta.cls + '">' + meta.icon + '</div>'
+      + '<div class="meal-name-text">' + meta.label + '</div>'
+      + '</div>'
+      + (isCurrent
+          ? '<span class="current-badge">&#9679; ora</span>'
+          : '<span class="meal-time-badge">' + meta.time + '</span>')
+      + '</div>'
+      + '<ul class="meal-items-list">' + itemsHtml + '</ul>';
+
+    container.appendChild(card);
+  }
+}
+
+function renderWeek() {
+  var now = new Date();
+  var todayKey = JS_TO_KEY[now.getDay()];
+  var grid = document.getElementById('weekGrid');
+  grid.innerHTML = '';
+  var startIdx = now.getDay();
+  var ordered = JS_TO_KEY.slice(startIdx).concat(JS_TO_KEY.slice(0, startIdx));
+  for (var d = 0; d < ordered.length; d++) {
+    var key = ordered[d];
+    if (!dieta[key]) continue;
+    var isToday = (key === todayKey);
+    var card = document.createElement('div');
+    card.className = 'week-day-card' + (isToday ? ' expanded' : '');
+
+    var mealsHtml = '';
+    for (var m = 0; m < MEAL_ORDER.length; m++) {
+      var mealKey = MEAL_ORDER[m];
+      var meal = dieta[key] && dieta[key][mealKey];
+      if (!meal) continue;
+      var meta = MEAL_META[mealKey];
+      var summary = [];
+      for (var ii = 0; ii < meal.items.length; ii++) summary.push(meal.items[ii].name);
+      mealsHtml += '<div class="week-meal-row">'
+        + '<div class="week-meal-label">' + meta.icon + ' ' + meta.label + '</div>'
+        + '<div class="week-meal-items">' + summary.join(', ') + '</div>'
+        + '</div>';
+    }
+
+    card.innerHTML = '<div class="week-day-header" onclick="this.parentElement.classList.toggle(\'expanded\')">'
+      + '<span class="week-day-name' + (isToday ? ' oggi-label' : '') + '">'
+      + KEY_DISPLAY[key] + (isToday ? ' &mdash; oggi' : '') + '</span>'
+      + '<span class="week-expand-icon">&#9660;</span>'
+      + '</div>'
+      + '<div class="week-day-content">' + mealsHtml + '</div>';
+    grid.appendChild(card);
+  }
+}
+
+function showView(v) {
+  document.getElementById('viewOggi').classList.toggle('active', v === 'oggi');
+  document.getElementById('viewSettimana').classList.toggle('active', v === 'settimana');
+  document.getElementById('tabOggi').classList.toggle('active', v === 'oggi');
+  document.getElementById('tabSettimana').classList.toggle('active', v === 'settimana');
+  if (v === 'settimana') renderWeek();
+}
+
+function updateClock() {
+  var now = new Date();
+  var days = ['Domenica','Luned\u00ec','Marted\u00ec','Mercoled\u00ec','Gioved\u00ec','Venerd\u00ec','Sabato'];
+  var hh = String(now.getHours()).padStart(2, '0');
+  var mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('liveTime').textContent = days[now.getDay()] + ' \u00b7 ' + hh + ':' + mm;
+}
+
+function init() {
+  var now = new Date();
+  var todayKey = JS_TO_KEY[now.getDay()];
+  currentViewDay = todayKey;
+  updateClock();
+  setInterval(updateClock, 30000);
+  renderHero(now);
+  renderDayNav(todayKey);
+  renderDay(todayKey);
+}
+
+init();
+</script>
+
+</body>
+</html>
